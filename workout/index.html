@@ -81,13 +81,22 @@ h1{font-size:1.8rem;font-weight:900;letter-spacing:-1px;margin-bottom:4px}
 .day:not(.out):hover{transform:scale(1.04)}
 .day.out{opacity:.9}
 .day.out .dn{color:#D8CDB8}
-.day .dn,.day .ticks,.day .star-badge{position:relative;z-index:1}
+.day .dn,.day .ticks,.day .star-badge,.day .d-top,.day .note-txt{position:relative;z-index:1}
 .day .dn{font-family:'Space Mono',monospace;font-size:.74rem;font-weight:700;color:var(--ink2);line-height:1;text-align:left}
 .day.train .dn{color:var(--green)}
 .day.rest .dn{color:var(--red)}
 .day.today{box-shadow:0 0 0 2px var(--orange)}
 .day.today .dn{color:var(--orange)}
 .star-badge{position:absolute;top:5px;right:6px;font-size:.62rem;line-height:1;color:var(--purple);filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+
+/* ---------- PER-DAY NOTE ---------- */
+.d-top{display:flex;align-items:flex-start;justify-content:space-between;gap:4px}
+.d-top-r{display:flex;align-items:center;gap:3px}
+.star-mini{color:var(--purple);font-size:.6rem;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+.note-btn{z-index:2;border:0;background:transparent;cursor:pointer;font-size:.64rem;line-height:1;padding:1px 2px;border-radius:5px;opacity:.34;transition:.12s}
+.note-btn:hover{opacity:1;background:rgba(255,255,255,.65)}
+.note-btn.has{opacity:1}
+.note-txt{font-size:.57rem;line-height:1.2;color:#9A5B00;background:#FFF4DF;border:1px solid #F3D9A8;border-radius:6px;padding:2px 5px;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
 
 /* the empty lens: only this layer carries the backdrop refraction + glass shine */
 .lens{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
@@ -193,7 +202,7 @@ h1{font-size:1.8rem;font-weight:900;letter-spacing:-1px;margin-bottom:4px}
     <span><i class="lg-rest"></i> Nghỉ tập</span>
     <span><i class="lg-custom"></i> Tập thêm</span>
   </div>
-  <p class="hint">Mỗi ngày có 3 ô: <b>✓ xanh</b> = đã tập, <b>✕ đỏ</b> = nghỉ tập, <b>★ tím</b> = buổi tập thêm (tích độc lập, chồng được lên xanh/đỏ). Phần trăm mục tiêu tính theo số buổi <b>đã tập</b> (xanh) <b>+ tập thêm</b> (tím).</p>
+  <p class="hint">Mỗi ngày có 3 ô: <b>✓ xanh</b> = đã tập, <b>✕ đỏ</b> = nghỉ tập, <b>★ tím</b> = buổi tập thêm (tích độc lập, chồng được lên xanh/đỏ). Phần trăm mục tiêu tính theo số buổi <b>đã tập</b> (xanh) <b>+ tập thêm</b> (tím). Bấm nút <b>✎</b> ở góc mỗi ngày để <b>ghi chú</b> (vd: đi làm muộn 15 phút, 8h15).</p>
 </div>
 
 <script>
@@ -208,16 +217,18 @@ function saveStore(s){localStorage.setItem(STORE_KEY,JSON.stringify(s))}
 function monthData(store,mk){if(!store[mk])store[mk]={cells:{}};return store[mk]}
 function fmtKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 
-/* Each day is {m:'train'|'rest'|null, x:bool(extra/tập thêm)}.
+/* Each day is {m:'train'|'rest'|null, x:bool(extra/tập thêm), note:string(ghi chú)}.
    Older data stored a single string ('train'|'rest'|'custom') — migrate on read. */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 function normCell(v){
-  if(!v)return{m:null,x:false};
-  if(typeof v==='string')return v==='custom'?{m:null,x:true}:{m:v,x:false};
-  return{m:v.m||null,x:!!v.x};
+  if(!v)return{m:null,x:false,note:''};
+  if(typeof v==='string')return v==='custom'?{m:null,x:true,note:''}:{m:v,x:false,note:''};
+  return{m:v.m||null,x:!!v.x,note:v.note||''};
 }
 function writeCell(data,key,c){
-  if(!c.m&&!c.x)delete data.cells[key];
-  else data.cells[key]={m:c.m,x:c.x};
+  const note=(c.note||'').trim();
+  if(!c.m&&!c.x&&!note)delete data.cells[key];
+  else{const o={m:c.m,x:c.x};if(note)o.note=note;data.cells[key]=o;}
 }
 
 /* Canonical month grid: full weeks Mon..Sun, including faded days from the
@@ -270,7 +281,12 @@ function render(){
     const key=fmtKey(cell.date);
     const c=normCell(data.cells[key]);
     const cls=(c.m==='train'?' train':c.m==='rest'?' rest':'')+(c.x?' extra':'')+(key===todayKey?' today':'');
-    return `<div class="day${cls}" data-key="${key}"><span class="lens"></span><span class="dn">${cell.day}</span>${c.x?'<span class="star-badge">★</span>':''}${ticksHtml(c)}</div>`;
+    return `<div class="day${cls}" data-key="${key}"><span class="lens"></span>`+
+      `<div class="d-top"><span class="dn">${cell.day}</span>`+
+      `<span class="d-top-r">${c.x?'<span class="star-mini">★</span>':''}`+
+      `<button class="note-btn${c.note?' has':''}" data-act="note" title="${c.note?esc(c.note):'Thêm ghi chú'}">${c.note?'📝':'✎'}</button></span></div>`+
+      `${c.note?`<span class="note-txt" data-act="note" title="${esc(c.note)}">${esc(c.note)}</span>`:''}`+
+      `${ticksHtml(c)}</div>`;
   }).join('');
 
   grid.querySelectorAll('.day:not(.out) .tk').forEach(el=>{
@@ -281,6 +297,18 @@ function render(){
       if(act==='train')c.m=(c.m==='train'?null:'train');
       else if(act==='rest')c.m=(c.m==='rest'?null:'rest');
       else c.x=!c.x;
+      writeCell(data,key,c);saveStore(store);render();
+    };
+  });
+
+  grid.querySelectorAll('.day:not(.out) [data-act="note"]').forEach(el=>{
+    el.onclick=(e)=>{
+      e.stopPropagation();
+      const key=el.closest('.day').dataset.key;
+      const c=normCell(data.cells[key]);
+      const val=prompt('Ghi chú ngày '+key+'\n(VD: đi làm muộn 15 phút, vào lúc 8h15)\nĐể trống rồi OK để xoá ghi chú.',c.note||'');
+      if(val===null)return;                 // bấm Huỷ → giữ nguyên
+      c.note=val;
       writeCell(data,key,c);saveStore(store);render();
     };
   });
