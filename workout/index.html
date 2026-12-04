@@ -103,7 +103,7 @@ h1{font-size:2rem;font-weight:800;letter-spacing:-.9px;line-height:1.1;margin-bo
 .note-btn{border:0;background:transparent;cursor:pointer;font-size:.64rem;line-height:1;padding:2px 3px;border-radius:6px;opacity:.3;transition:.14s}
 .note-btn:hover{opacity:1;background:var(--line)}
 .note-btn.has{opacity:1}
-.note-txt{font-size:.57rem;line-height:1.25;color:var(--amber);background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:7px;padding:2px 5px;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.note-txt{font-family:'Space Mono',monospace;font-size:.82rem;font-weight:700;line-height:1.1;color:var(--amber);background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:8px;padding:4px 6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 
 /* tick buttons */
 .ticks{display:flex;gap:4px}
@@ -133,6 +133,7 @@ h1{font-size:2rem;font-weight:800;letter-spacing:-.9px;line-height:1.1;margin-bo
   .day{min-height:58px;padding:6px 5px;border-radius:11px;gap:4px}
   .dn{font-size:.66rem}
   .tk{height:18px;font-size:.55rem;border-radius:6px}
+  .note-txt{font-size:.72rem;padding:3px 4px}
 }
 </style>
 </head>
@@ -142,7 +143,7 @@ h1{font-size:2rem;font-weight:800;letter-spacing:-.9px;line-height:1.1;margin-bo
   <a href="/forum.html#tools" class="back">← Quay lại Công cụ</a>
   <span class="eyebrow">💪 Chấm công thể dục</span>
   <h1>Theo dõi luyện tập hằng tháng</h1>
-  <p class="sub">Đánh dấu mỗi ngày <b>đã tập</b> / <b>nghỉ</b>, thêm <b>buổi tập thêm</b> (ô tím, chồng được lên xanh/đỏ). Mục tiêu: <b>16 buổi hàng ngày</b> (50%) + <b>4 buổi tập thêm</b> (50%). Bấm <b>✎</b> trên mỗi ngày để ghi chú (vd: đi làm muộn 15 phút).</p>
+  <p class="sub">Đánh dấu mỗi ngày <b>đã tập</b> / <b>nghỉ</b>, thêm <b>buổi tập thêm</b> (ô tím, chồng được lên xanh/đỏ). Mục tiêu: <b>16 buổi hàng ngày</b> (50%) + <b>4 buổi tập thêm</b> (50%). Bấm <b>✎</b> trên mỗi ngày để ghi <b>giờ đi làm</b> (vd: 8h15).</p>
 
   <div class="toolbar">
     <div class="month-field">
@@ -183,7 +184,7 @@ h1{font-size:2rem;font-weight:800;letter-spacing:-.9px;line-height:1.1;margin-bo
     <span><i class="lg-rest"></i> Nghỉ tập</span>
     <span><i class="lg-custom"></i> Tập thêm</span>
   </div>
-  <p class="hint">Mỗi ngày có 3 ô: <b>✓ xanh</b> = đã tập, <b>✕ đỏ</b> = nghỉ tập, <b>★ tím</b> = buổi tập thêm (tích độc lập, chồng được lên xanh/đỏ). Phần trăm mục tiêu tính theo số buổi <b>đã tập</b> (xanh) <b>+ tập thêm</b> (tím). Bấm nút <b>✎</b> ở góc mỗi ngày để <b>ghi chú</b> (vd: đi làm muộn 15 phút, 8h15).</p>
+  <p class="hint">Mỗi ngày có 3 ô: <b>✓ xanh</b> = đã tập, <b>✕ đỏ</b> = nghỉ tập, <b>★ tím</b> = buổi tập thêm (tích độc lập, chồng được lên xanh/đỏ). Phần trăm mục tiêu tính theo số buổi <b>đã tập</b> (xanh) <b>+ tập thêm</b> (tím). Bấm nút <b>✎</b> ở góc mỗi ngày để ghi <b>giờ đi làm</b> (vd: 8h15).</p>
 </div>
 
 <script>
@@ -287,7 +288,7 @@ function render(){
       e.stopPropagation();
       const key=el.closest('.day').dataset.key;
       const c=normCell(data.cells[key]);
-      const val=prompt('Ghi chú ngày '+key+'\n(VD: đi làm muộn 15 phút, vào lúc 8h15)\nĐể trống rồi OK để xoá ghi chú.',c.note||'');
+      const val=prompt('Giờ đi làm — ngày '+key+'\n(VD: 8h15. Để trống rồi OK để xoá.)',c.note||'');
       if(val===null)return;                 // bấm Huỷ → giữ nguyên
       c.note=val;
       writeCell(data,key,c);saveStore(store);render();
