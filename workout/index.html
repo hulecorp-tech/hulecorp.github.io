@@ -104,14 +104,15 @@ h1{font-size:2rem;font-weight:800;letter-spacing:-.9px;line-height:1.1;margin-bo
 .day.rest .dn{color:var(--red)}
 .day.today .dn{color:#fff;background:var(--accent);border-radius:6px;padding:3px 5px;margin:-2px 0 0 -2px;box-shadow:0 2px 5px rgba(255,122,0,.4)}
 
-/* day top row: number + note button */
+/* day top row: number + optional star */
 .d-top{display:flex;align-items:flex-start;justify-content:space-between;gap:4px}
-.d-top-r{display:flex;align-items:center;gap:3px}
 .star-mini{color:var(--purple);font-size:.6rem;line-height:1}
-.note-btn{border:0;background:transparent;cursor:pointer;font-size:.64rem;line-height:1;padding:2px 3px;border-radius:6px;opacity:.3;transition:.14s}
-.note-btn:hover{opacity:1;background:var(--line)}
-.note-btn.has{opacity:1}
-.note-txt{font-family:'Space Mono',monospace;font-size:.82rem;font-weight:700;line-height:1.1;color:var(--amber);background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:6px;padding:4px 6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+/* inline time input — click a cell's slot and type right away */
+.note-inp{width:100%;min-width:0;font-family:'Space Mono',monospace;font-size:.82rem;font-weight:700;line-height:1.1;text-align:center;color:var(--amber);background:transparent;border:1px dashed transparent;border-radius:6px;padding:4px 4px;outline:none;transition:.12s;cursor:text}
+.note-inp::placeholder{color:var(--ink3);font-family:'Urbanist',sans-serif;font-size:.6rem;font-weight:600;letter-spacing:.3px;opacity:.75}
+.note-inp:hover{border-color:var(--line2)}
+.note-inp:focus{border-style:solid;border-color:var(--amber-line);background:var(--amber-soft);box-shadow:0 0 0 3px rgba(180,83,9,.08)}
+.note-inp:not(:placeholder-shown){background:var(--amber-soft);border:1px solid var(--amber-line)}
 
 /* tick buttons */
 .ticks{display:flex;gap:4px}
@@ -141,7 +142,7 @@ h1{font-size:2rem;font-weight:800;letter-spacing:-.9px;line-height:1.1;margin-bo
   .day{min-height:58px;padding:6px 5px;border-radius:11px;gap:4px}
   .dn{font-size:.66rem}
   .tk{height:18px;font-size:.55rem;border-radius:6px}
-  .note-txt{font-size:.72rem;padding:3px 4px}
+  .note-inp{font-size:.74rem;padding:3px 3px}
 }
 </style>
 </head>
@@ -151,7 +152,7 @@ h1{font-size:2rem;font-weight:800;letter-spacing:-.9px;line-height:1.1;margin-bo
   <a href="/forum.html#tools" class="back">← Quay lại Công cụ</a>
   <span class="eyebrow">💪 Chấm công thể dục</span>
   <h1>Theo dõi luyện tập hằng tháng</h1>
-  <p class="sub">Đánh dấu mỗi ngày <b>đã tập</b> / <b>nghỉ</b>, thêm <b>buổi tập thêm</b> (ô tím, chồng được lên xanh/đỏ). Mục tiêu: <b>16 buổi hàng ngày</b> (50%) + <b>4 buổi tập thêm</b> (50%). Bấm <b>✎</b> trên mỗi ngày để ghi <b>giờ đi làm</b> (vd: 8h15).</p>
+  <p class="sub">Đánh dấu mỗi ngày <b>đã tập</b> / <b>nghỉ</b>, thêm <b>buổi tập thêm</b> (ô tím, chồng được lên xanh/đỏ). Mục tiêu: <b>16 buổi hàng ngày</b> (50%) + <b>4 buổi tập thêm</b> (50%). Bấm vào ô <b>"giờ"</b> trên mỗi ngày để gõ <b>giờ đi làm</b> (vd: 8h15).</p>
 
   <div class="toolbar">
     <div class="month-field">
@@ -192,7 +193,7 @@ h1{font-size:2rem;font-weight:800;letter-spacing:-.9px;line-height:1.1;margin-bo
     <span><i class="lg-rest"></i> Nghỉ tập</span>
     <span><i class="lg-custom"></i> Tập thêm</span>
   </div>
-  <p class="hint">Mỗi ngày có 3 ô: <b>✓ xanh</b> = đã tập, <b>✕ đỏ</b> = nghỉ tập, <b>★ tím</b> = buổi tập thêm (tích độc lập, chồng được lên xanh/đỏ). Phần trăm mục tiêu tính theo số buổi <b>đã tập</b> (xanh) <b>+ tập thêm</b> (tím). Bấm nút <b>✎</b> ở góc mỗi ngày để ghi <b>giờ đi làm</b> (vd: 8h15).</p>
+  <p class="hint">Mỗi ngày có 3 ô: <b>✓ xanh</b> = đã tập, <b>✕ đỏ</b> = nghỉ tập, <b>★ tím</b> = buổi tập thêm (tích độc lập, chồng được lên xanh/đỏ). Phần trăm mục tiêu tính theo số buổi <b>đã tập</b> (xanh) <b>+ tập thêm</b> (tím). Bấm vào ô <b>"giờ"</b> ở mỗi ngày để gõ <b>giờ đi làm</b> (vd: 8h15).</p>
 </div>
 
 <script>
@@ -273,9 +274,8 @@ function render(){
     const cls=(c.m==='train'?' train':c.m==='rest'?' rest':'')+(c.x?' extra':'')+(key===todayKey?' today':'');
     return `<div class="day${cls}" data-key="${key}"><span class="lens"></span>`+
       `<div class="d-top"><span class="dn">${cell.day}</span>`+
-      `<span class="d-top-r">${c.x?'<span class="star-mini">★</span>':''}`+
-      `<button class="note-btn${c.note?' has':''}" data-act="note" title="${c.note?esc(c.note):'Thêm ghi chú'}">${c.note?'📝':'✎'}</button></span></div>`+
-      `${c.note?`<span class="note-txt" data-act="note" title="${esc(c.note)}">${esc(c.note)}</span>`:''}`+
+      `${c.x?'<span class="star-mini">★</span>':''}</div>`+
+      `<input class="note-inp" type="text" inputmode="text" maxlength="12" value="${esc(c.note)}" placeholder="giờ" aria-label="Giờ đi làm ngày ${cell.day}">`+
       `${ticksHtml(c)}</div>`;
   }).join('');
 
@@ -291,16 +291,18 @@ function render(){
     };
   });
 
-  grid.querySelectorAll('.day:not(.out) [data-act="note"]').forEach(el=>{
-    el.onclick=(e)=>{
-      e.stopPropagation();
-      const key=el.closest('.day').dataset.key;
+  // Ghi giờ trực tiếp: bấm vào ô là gõ ngay (không cần nút bút). Lưu khi gõ, không render lại để khỏi mất con trỏ.
+  grid.querySelectorAll('.day:not(.out) .note-inp').forEach(inp=>{
+    const commit=()=>{
+      const key=inp.closest('.day').dataset.key;
       const c=normCell(data.cells[key]);
-      const val=prompt('Giờ đi làm — ngày '+key+'\n(VD: 8h15. Để trống rồi OK để xoá.)',c.note||'');
-      if(val===null)return;                 // bấm Huỷ → giữ nguyên
-      c.note=val;
-      writeCell(data,key,c);saveStore(store);render();
+      c.note=inp.value;
+      writeCell(data,key,c);saveStore(store);
     };
+    inp.addEventListener('input',commit);
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur();});
+    // tránh con trỏ/nhấn lan ra ngoài
+    inp.addEventListener('click',e=>e.stopPropagation());
   });
 
   let train=0,rest=0,extra=0;
